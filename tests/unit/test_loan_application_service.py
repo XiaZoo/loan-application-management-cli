@@ -1,11 +1,13 @@
 from decimal import Decimal
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 import pytest
 
 from loan_management.exceptions import LoanValidationError
 from loan_management.models import Loan
 from loan_management.repositories import LoanRepository
 from loan_management.services import LoanApplicationService
+from loan_management.services import CustomerService
+from loan_management.exceptions import CustomerNotFoundError
 
 
 @pytest.fixture
@@ -14,13 +16,21 @@ def mock_loan_repository():
 
     return MagicMock(spec=LoanRepository)
 
+@pytest.fixture
+def mock_customer_service():
+
+    """Provide a mock customer service"""
+
+    return MagicMock(spec=CustomerService)
+
 
 @pytest.fixture
-def loan_service(mock_loan_repository):
+def loan_service(mock_loan_repository, mock_customer_service):
     """Provide a loan application service with an injected repository."""
 
     return LoanApplicationService(
-        loan_repository=mock_loan_repository
+        loan_repository=mock_loan_repository,
+        customer_service=mock_customer_service
     )
 
 
@@ -35,13 +45,18 @@ def valid_loan_details():
         "interest_rate": Decimal("12.50"),
     }
 
+@patch("loan_management.services.loan_application_service.generate_loan_application_id", return_value="LOAN-123456789ABC")
 
 def test_create_loan_application(
+    mock_loan_application_id_generator,
     loan_service,
     mock_loan_repository,
+    mock_customer_service,
     valid_loan_details,
 ):
     """Verify successful loan application creation and persistence."""
+
+    mock_customer_service.get_customer_by_id.return_value = MagicMock()
 
     loan = loan_service.create_loan_application(
         **valid_loan_details
@@ -55,9 +70,35 @@ def test_create_loan_application(
     assert loan.loan_amount == Decimal("500000.00")
     assert loan.tenure_months == 36
     assert loan.interest_rate == Decimal("12.50")
+    assert loan.loan_application_id == "LOAN-123456789ABC"
+
+    mock_customer_service.get_customer_by_id.assert_called_once_with("CUST-123")
+
+    mock_loan_application_id_generator.assert_called_once()
 
     assert mock_loan_repository.add_loan.call_count == 1
     mock_loan_repository.add_loan.assert_called_once_with(loan)
+
+
+
+def test_create_loan_application_with_nonexistent_customer(
+    loan_service,
+    mock_customer_service,
+    mock_loan_repository,
+    valid_loan_details,
+):
+    """Verify that loan creation fails when the customer doesn't exist."""
+
+    mock_customer_service.get_customer_by_id.return_value = None
+
+    with pytest.raises(CustomerNotFoundError) as exc_info:
+        loan_service.create_loan_application(
+            **valid_loan_details
+        )
+
+    assert "CUST-123" in str(exc_info.value)
+
+    mock_loan_repository.add_loan.assert_not_called()
 
 
 def test_create_loan_application_returns_pending_status(
@@ -87,15 +128,19 @@ def test_create_loan_application_returns_pending_status(
 def test_create_loan_application_with_invalid_details(
     loan_service,
     mock_loan_repository,
+    mock_customer_service,
     valid_loan_details,
     invalid_details,
 ):
     """Verify that invalid applications are not persisted."""
 
+    mock_customer_service.get_customer_by_id.return_value = MagicMock()
+
     loan_details = {
         **valid_loan_details,
         **invalid_details,
     }
+
 
     with pytest.raises(LoanValidationError):
         loan_service.create_loan_application(

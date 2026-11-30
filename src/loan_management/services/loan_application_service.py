@@ -2,8 +2,10 @@ from decimal import Decimal
 
 from loan_management.models import Loan
 from loan_management.repositories import LoanRepository
+from loan_management.services import CustomerService
 from loan_management.utils import generate_loan_application_id
 from loan_management.validators import LoanValidator
+from loan_management.exceptions import CustomerNotFoundError
 
 
 class LoanApplicationService:
@@ -11,7 +13,7 @@ class LoanApplicationService:
     Handles loan application creation and coordinates related operations.
     """
 
-    def __init__(self, loan_repository: LoanRepository | None) -> None:
+    def __init__(self, loan_repository: LoanRepository | None, customer_service: CustomerService | None) -> None:
         """
         Initialize the loan application service.
 
@@ -19,7 +21,8 @@ class LoanApplicationService:
             loan_repository: Repository responsible for loan persistence.
         """
 
-        self._loan_repository = loan_repository or LoanRepository()
+        self.customer_service = customer_service or CustomerService()
+        self.loan_repository = loan_repository or LoanRepository()
 
     def create_loan_application(
         self,
@@ -41,14 +44,21 @@ class LoanApplicationService:
             Loan: The successfully created loan application.
 
         Raises:
+            CustomerNotFoundError: If the customer does not exist.
             LoanValidationError: If the loan application is invalid.
             LoanRepositoryError: If loan persistence fails.
         """
 
+        customer = self.customer_service.get_customer_by_id(customer_id)
+
+        if customer is None:
+            raise CustomerNotFoundError(f"Customer with ID '{customer_id}' does not exist")
+
+
         loan_id = generate_loan_application_id()
 
         loan = Loan(
-            loan_application_id= loan_id,
+            loan_application_id=loan_id,
             customer_id=customer_id,
             loan_amount=loan_amount,
             tenure_months=tenure_months,
@@ -57,6 +67,6 @@ class LoanApplicationService:
 
         LoanValidator.validate(loan)
 
-        self._loan_repository.add_loan(loan)
+        self.loan_repository.add_loan(loan)
 
         return loan
