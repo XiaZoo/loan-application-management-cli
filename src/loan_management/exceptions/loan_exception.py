@@ -4,3 +4,10 @@ class LoanValidationError(Exception):
     """
 
     pass
+
+class LoanRepositoryError(Exception):
+    """
+    Raised when a loan repository operation fails.
+    """
+
+    pass
