@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from loan_management.enums.loan_status import LoanStatus
+from loan_management.enums import LoanStatus
 
 
 def test_loan_status_contains_expected_members():
