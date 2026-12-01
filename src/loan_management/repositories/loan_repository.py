@@ -236,3 +236,31 @@ class LoanRepository:
         """
 
         return self._read_loans()
+
+
+    
+    def update_loan(self, loan: Loan) -> None:
+        """
+        Update an existing loan application in persistent storage.
+
+        Args:
+            loan: Updated loan application to persist.
+
+        Raises:
+            LoanRepositoryError: If the loan application does not exist
+                                or persistence fails.
+        """
+
+        loans = self._read_loans()
+
+        for index, existing_loan in enumerate(loans):
+
+            if existing_loan.loan_application_id == loan.loan_application_id:
+                loans[index] = loan
+                self._write_loans(loans)
+                return
+
+        raise LoanRepositoryError(
+            f"Loan application ID '{loan.loan_application_id}' does not exist."
+        )
+

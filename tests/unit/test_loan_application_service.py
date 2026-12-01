@@ -7,7 +7,8 @@ from loan_management.models import Loan
 from loan_management.repositories import LoanRepository
 from loan_management.services import LoanApplicationService
 from loan_management.services import CustomerService
-from loan_management.exceptions import CustomerNotFoundError
+from loan_management.exceptions import (CustomerNotFoundError, InvalidLoanStatusTransitionError, LoanNotFoundError)
+from loan_management.enums import LoanStatus
 
 
 @pytest.fixture
@@ -265,3 +266,122 @@ def test_get_customer_loan_applications_when_empty(loan_service, mock_loan_repos
     assert loans == []
 
     mock_loan_repository.get_loans_by_customer_id.assert_called_once_with("CUST-999")
+
+
+
+@pytest.mark.parametrize(
+    "new_status",
+    [
+        LoanStatus.APPROVED,
+        LoanStatus.REJECTED,
+    ],
+)
+def test_update_loan_application_status(
+    loan_service,
+    mock_loan_repository,
+    new_status,
+):
+    """Verify that valid loan status transitions are persisted."""
+
+    existing_loan = Loan(
+        loan_application_id="LOAN-123",
+        customer_id="CUST-123",
+        loan_amount=Decimal("500000"),
+        tenure_months=36,
+        interest_rate=Decimal("12.50"),
+        status=LoanStatus.PENDING,
+    )
+
+    mock_loan_repository.get_loan_by_id.return_value = existing_loan
+
+    updated_loan = loan_service.update_loan_application_status(
+        loan_application_id="LOAN-123",
+        new_status=new_status,
+    )
+
+    assert updated_loan.status == new_status
+    assert updated_loan.loan_application_id == "LOAN-123"
+
+    # Original object should remain unchanged.
+    assert existing_loan.status == LoanStatus.PENDING
+
+    mock_loan_repository.get_loan_by_id.assert_called_once_with("LOAN-123")
+
+    mock_loan_repository.update_loan.assert_called_once_with(updated_loan)
+
+
+
+@pytest.mark.parametrize(
+    "current_status, new_status",
+    [
+        (LoanStatus.APPROVED, LoanStatus.REJECTED),
+        (LoanStatus.APPROVED, LoanStatus.PENDING),
+        (LoanStatus.REJECTED, LoanStatus.APPROVED),
+        (LoanStatus.REJECTED, LoanStatus.PENDING),
+        (LoanStatus.PENDING, LoanStatus.PENDING),
+    ],
+)
+def test_update_loan_application_status_invalid_transition(
+    loan_service,
+    mock_loan_repository,
+    current_status,
+    new_status,
+):
+    """Verify that invalid loan status transitions are rejected."""
+
+    existing_loan = Loan(
+        loan_application_id="LOAN-123",
+        customer_id="CUST-123",
+        loan_amount=Decimal("500000"),
+        tenure_months=36,
+        interest_rate=Decimal("12.50"),
+        status=current_status,
+    )
+
+    mock_loan_repository.get_loan_by_id.return_value = existing_loan
+
+    with pytest.raises(InvalidLoanStatusTransitionError):
+        loan_service.update_loan_application_status(
+            loan_application_id="LOAN-123",
+            new_status=new_status,
+        )
+
+    mock_loan_repository.update_loan.assert_not_called()
+
+    assert existing_loan.status == current_status
+
+
+
+def test_update_loan_application_status_not_found(
+    loan_service,
+    mock_loan_repository,
+):
+    """Verify that updating a nonexistent loan raises an exception."""
+
+    mock_loan_repository.get_loan_by_id.return_value = None
+
+    with pytest.raises(LoanNotFoundError):
+        loan_service.update_loan_application_status(
+            loan_application_id="LOAN-999",
+            new_status=LoanStatus.APPROVED,
+        )
+
+    mock_loan_repository.update_loan.assert_not_called()
+
+
+
+def test_update_loan_application_status_invalid_type(
+    loan_service,
+    mock_loan_repository,
+):
+    """Verify that status updates require a LoanStatus instance."""
+
+    with pytest.raises(TypeError):
+        loan_service.update_loan_application_status(
+            loan_application_id="LOAN-123",
+            new_status="APPROVED",
+        )
+
+    mock_loan_repository.get_loan_by_id.assert_not_called()
+    mock_loan_repository.update_loan.assert_not_called()
+

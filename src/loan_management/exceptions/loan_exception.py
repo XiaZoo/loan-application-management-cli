@@ -11,3 +11,14 @@ class LoanRepositoryError(Exception):
     """
 
     pass
+
+class LoanNotFoundError(Exception):
+
+    """Raises when a loan record does not exist"""
+    pass
+
+class InvalidLoanStatusTransitionError(Exception):
+
+    """Raises when the requested status will violate application lifecycle rule"""
+
+    pass

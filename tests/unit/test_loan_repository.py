@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from decimal import Decimal
 import pytest
+from dataclasses import replace
 
 from loan_management.enums import LoanStatus
 from loan_management.exceptions import LoanRepositoryError
@@ -198,3 +199,57 @@ def test_invalid_loan_record_raises_repository_error(
 
     with pytest.raises(LoanRepositoryError):
         loan_repository.get_all_loans()
+
+
+
+def test_update_loan(loan_repository, sample_loan):
+    """Verify that an existing loan application can be updated."""
+
+    loan_repository.add_loan(sample_loan)
+
+    updated_loan = replace(
+        sample_loan,
+        status=LoanStatus.APPROVED,
+    )
+
+    loan_repository.update_loan(updated_loan)
+
+    retrieved_loan = loan_repository.get_loan_by_id("LOAN-123")
+
+    assert retrieved_loan is not None
+    assert retrieved_loan.status == LoanStatus.APPROVED
+    assert retrieved_loan.loan_application_id == "LOAN-123"
+
+
+def test_update_loan_does_not_create_duplicate_records(
+    loan_repository,
+    sample_loan,
+):
+    """Verify that updating a loan does not create duplicate records."""
+
+    loan_repository.add_loan(sample_loan)
+
+    updated_loan = replace(
+        sample_loan,
+        status=LoanStatus.APPROVED,
+    )
+
+    loan_repository.update_loan(updated_loan)
+
+    loans = loan_repository.get_all_loans()
+
+    assert len(loans) == 1
+    assert loans[0].status == LoanStatus.APPROVED
+
+
+def test_update_nonexistent_loan_raises_error(
+    loan_repository,
+    sample_loan,
+):
+    """Verify that updating a nonexistent loan raises an error."""
+
+    with pytest.raises(LoanRepositoryError):
+        loan_repository.update_loan(sample_loan)
+
+    assert loan_repository.get_all_loans() == []
+
