@@ -150,3 +150,118 @@ def test_create_loan_application_with_invalid_details(
     mock_loan_repository.add_loan.assert_not_called()
 
 
+
+def test_get_all_loan_applications(loan_service, mock_loan_repository):
+    """Verify that all loan applications are retrieved."""
+
+    expected_loans = [
+        Loan(
+            loan_application_id="LOAN-123",
+            customer_id="CUST-123",
+            loan_amount=Decimal("500000"),
+            tenure_months=36,
+            interest_rate=Decimal("12.50"),
+        ),
+        Loan(
+            loan_application_id="LOAN-456",
+            customer_id="CUST-456",
+            loan_amount=Decimal("300000"),
+            tenure_months=24,
+            interest_rate=Decimal("10.50"),
+        ),
+    ]
+
+    mock_loan_repository.get_all_loans.return_value = expected_loans
+
+    loans = loan_service.get_all_loan_applications()
+
+    assert loans == expected_loans
+    assert len(loans) == 2
+
+    mock_loan_repository.get_all_loans.assert_called_once()
+
+
+def test_get_all_loan_applications_when_empty(loan_service, mock_loan_repository):
+    """Verify that an empty list is returned when no loans exist."""
+
+    mock_loan_repository.get_all_loans.return_value = []
+
+    loans = loan_service.get_all_loan_applications()
+
+    assert loans == []
+
+    mock_loan_repository.get_all_loans.assert_called_once()
+
+
+def test_get_loan_application_by_id(loan_service, mock_loan_repository):
+    """Verify that a loan application can be retrieved by ID."""
+
+    expected_loan = Loan(
+        loan_application_id="LOAN-123",
+        customer_id="CUST-123",
+        loan_amount=Decimal("500000"),
+        tenure_months=36,
+        interest_rate=Decimal("12.50"),
+    )
+
+    mock_loan_repository.get_loan_by_id.return_value = expected_loan
+
+    loan = loan_service.get_loan_application_by_id("LOAN-123")
+
+    assert loan == expected_loan
+
+    mock_loan_repository.get_loan_by_id.assert_called_once_with("LOAN-123")
+
+
+def test_get_loan_application_by_id_not_found(loan_service, mock_loan_repository):
+    """Verify that None is returned when a loan ID doesn't exist."""
+
+    mock_loan_repository.get_loan_by_id.return_value = None
+
+    loan = loan_service.get_loan_application_by_id("LOAN-999")
+
+    assert loan is None
+
+    mock_loan_repository.get_loan_by_id.assert_called_once_with("LOAN-999")
+
+
+def test_get_customer_loan_applications(loan_service, mock_loan_repository):
+    """Verify that all applications belonging to a customer are retrieved."""
+
+    expected_loans = [
+        Loan(
+            loan_application_id="LOAN-123",
+            customer_id="CUST-123",
+            loan_amount=Decimal("500000"),
+            tenure_months=36,
+            interest_rate=Decimal("12.50"),
+        ),
+        Loan(
+            loan_application_id="LOAN-456",
+            customer_id="CUST-123",
+            loan_amount=Decimal("300000"),
+            tenure_months=24,
+            interest_rate=Decimal("10.50"),
+        ),
+    ]
+
+    mock_loan_repository.get_loans_by_customer_id.return_value = (expected_loans)
+
+    loans = loan_service.get_customer_loan_applications("CUST-123")
+
+    assert loans == expected_loans
+    assert len(loans) == 2
+
+    mock_loan_repository.get_loans_by_customer_id.assert_called_once_with("CUST-123")
+
+
+def test_get_customer_loan_applications_when_empty(loan_service, mock_loan_repository):
+    """Verify that an empty list is returned when a customer has no loans."""
+
+    mock_loan_repository.get_loans_by_customer_id.return_value = []
+
+    loans = loan_service.get_customer_loan_applications("CUST-999")
+
+    assert loans == []
+
+    mock_loan_repository.get_loans_by_customer_id.assert_called_once_with("CUST-999")

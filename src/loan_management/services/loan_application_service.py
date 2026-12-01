@@ -70,3 +70,42 @@ class LoanApplicationService:
         self.loan_repository.add_loan(loan)
 
         return loan
+
+
+    
+    def get_all_loan_applications(self) -> list[Loan]:
+        """
+        Retrieve all loan applications.
+
+        Returns:
+            list[Loan]: All persisted loan applications.
+        """
+
+        return self.loan_repository.get_all_loans()
+
+    def get_loan_application_by_id(self, loan_application_id: str) -> Loan | None:
+        """
+        Retrieve a loan application using its unique ID.
+
+        Args:
+            loan_application_id: Unique loan application identifier.
+
+        Returns:
+            Loan | None: Matching loan application, or None if not found.
+        """
+
+        return self.loan_repository.get_loan_by_id(loan_application_id)
+
+    def get_customer_loan_applications(self, customer_id: str) -> list[Loan]:
+        """
+        Retrieve all loan applications belonging to a customer.
+
+        Args:
+            customer_id: Unique customer identifier.
+
+        Returns:
+            list[Loan]: Loan applications associated with the customer.
+        """
+
+        return self.loan_repository.get_loans_by_customer_id(customer_id)
+
