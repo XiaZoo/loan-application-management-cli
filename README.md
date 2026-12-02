@@ -4,7 +4,7 @@
 
 A Python-based command-line application designed to manage customer information, loan applications, and simulate core lending operations.
 
-The project is being developed incrementally, following software engineering practices such as modular architecture, object-oriented programming, separation of concerns, exception handling, logging, and automated testing.
+The project is being developed incrementally, following software engineering practices such as layered architecture, object-oriented programming, separation of concerns, exception handling, logging, and automated testing.
 
 ## Objectives
 
@@ -21,6 +21,7 @@ The application aims to provide the following capabilities:
 
 - **Language:** Python
 - **Programming Paradigm:** Object-Oriented Programming
+- **Architecture:** Layered Architecture
 - **Data Persistence:** JSON
 - **Testing:** Pytest
 - **Data Processing:** CSV
@@ -46,31 +47,66 @@ The application aims to provide the following capabilities:
 - Implemented customer repository and service layers.
 - Added unit and integration tests.
 
+### Phase 3 — Loan Application Management
+
+- Implemented Loan model using Python dataclasses.
+- Implemented unique loan application ID generation.
+- Implemented loan application validation.
+- Implemented JSON-based loan application persistence.
+- Implemented loan repository and service layers.
+- Implemented loan application creation and retrieval.
+- Implemented customer-loan association.
+- Implemented loan application status management.
+- Implemented allowed status transition validation.
+- Added unit and integration tests.
+
+## Architecture
+
+The application follows a layered architecture with clearly defined responsibilities.
+
+| Component | Responsibility |
+|---|---|
+| CLI Layer | Handles user interaction and application input/output. |
+| Service Layer | Coordinates application operations and business rules. |
+| Repository Layer | Handles data access and JSON persistence. |
+| Models | Defines application entities and their attributes. |
+| Validators | Validates application data. |
+| Exceptions | Defines custom application exceptions. |
+| Enums | Defines fixed application values and statuses. |
+| Utils | Provides reusable utility functions. |
+
+For more details, refer to [Architecture Documentation](docs/architecture.md).
+
 ## Project Structure
 
-The application follows a modular architecture with separate packages for models, services, repositories, validators, utilities, and exceptions.
-
 ```text
-loan-application-management/
+loan-application-management-cli/
+│
+├── data/
+├── reports/
 │
 ├── src/
 │   └── loan_management/
-│       ├── models/
-│       ├── services/
-│       ├── repositories/
-│       ├── validators/
+│       ├── cli/
+│       ├── enums/
 │       ├── exceptions/
-│       └── utils/
+│       ├── logs/
+│       ├── models/
+│       ├── repositories/
+│       ├── services/
+│       ├── utils/
+│       ├── validators/
+│       └── __init__.py
 │
 ├── tests/
+│   ├── integration/
 │   ├── unit/
-│   └── integration/
+│   └── __init__.py
 │
-├── data/
-├── logs/
-├── README.md
+├── .gitignore
 ├── pyproject.toml
-└── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
 ## Setup Instructions
@@ -79,7 +115,7 @@ loan-application-management/
 
 ```bash
 git clone <your-repository-url>
-cd loan-application-management
+cd loan-application-management-cli
 ```
 
 ### 2. Create a virtual environment
@@ -105,7 +141,7 @@ source .venv/bin/activate
 ### 4. Install the project in editable mode
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
 
 ## Running Tests
@@ -113,13 +149,19 @@ pip install -e ".[dev]"
 Execute the complete test suite:
 
 ```bash
-pytest -v
+python -m pytest -v
+```
+
+Execute unit tests only:
+
+```bash
+python -m pytest tests/unit -v
 ```
 
 Execute integration tests only:
 
 ```bash
-pytest tests/integration/ -v
+python -m pytest tests/integration -v
 ```
 
 ## Project Status
@@ -128,7 +170,7 @@ pytest tests/integration/ -v
 
 - Phase 1: Project Foundation — Completed
 - Phase 2: Customer Management — Completed
-- Phase 3: Loan Application Management — Planned
+- Phase 3: Loan Application Management — Completed
 - Phase 4: EMI Calculation Engine — Planned
 - Phase 5: Eligibility Assessment — Planned
 - Phase 6: Repayment Schedule Generator — Planned
