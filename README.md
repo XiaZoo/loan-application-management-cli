@@ -197,7 +197,7 @@ python -m pytest tests/integration -v
 - Phase 1: Project Foundation — Completed
 - Phase 2: Customer Management — Completed
 - Phase 3: Loan Application Management — Completed
-- Phase 4: EMI Calculation Engine — Planned
+- Phase 4: EMI Calculation Engine — Completed
 - Phase 5: Eligibility Assessment — Planned
 - Phase 6: Repayment Schedule Generator — Planned
 - Phase 7: CSV Repayment Analysis — Planned
