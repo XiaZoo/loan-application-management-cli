@@ -60,6 +60,32 @@ The application aims to provide the following capabilities:
 - Implemented allowed status transition validation.
 - Added unit and integration tests.
 
+### Phase 4 — EMI Calculation Engine
+
+- Calculates monthly EMI based on principal, annual interest rate, and loan tenure.
+- Supports zero-interest loan calculations.
+- Calculates total repayment amount.
+- Calculates total interest payable.
+- Validates input types and values.
+- Uses Python's Decimal module for financial calculations.
+- Applies ROUND_HALF_UP rounding to two decimal places.
+
+#### EMI Calculation Formula
+
+The monthly EMI is calculated using the reducing-balance formula:
+
+EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1]
+
+Where:
+
+- P = Principal loan amount.
+- r = Monthly interest rate (annual rate / 1200).
+- n = Loan tenure in months.
+
+For zero-interest loans:
+
+EMI = Principal / Tenure
+
 ## Architecture
 
 The application follows a layered architecture with clearly defined responsibilities.
