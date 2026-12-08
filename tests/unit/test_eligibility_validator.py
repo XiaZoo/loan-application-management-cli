@@ -4,6 +4,7 @@ import pytest
 
 from loan_management.models import (Customer, Loan, EligibilityAssessmentRequest)
 from loan_management.validators import EligibilityValidator
+from loan_management.exceptions import (InvalidEligibilityRequestError, EligibilityValidationError)
 
 
 @pytest.fixture
@@ -57,7 +58,7 @@ def test_validate_eligibility_request_success(assessment_request):
 def test_validate_with_invalid_request_type():
     """Verify an incorrect request type raises TypeError."""
 
-    with pytest.raises(TypeError):
+    with pytest.raises(InvalidEligibilityRequestError):
         EligibilityValidator.validate("invalid request")
 
 
@@ -70,7 +71,7 @@ def test_validate_with_mismatched_customer_and_loan(
 
     loan.customer_id = "CUST-456"
 
-    with pytest.raises(ValueError, match="Customer ID must match"):
+    with pytest.raises(EligibilityValidationError, match="Customer ID must match"):
         EligibilityValidator.validate(assessment_request)
 
 
@@ -82,7 +83,7 @@ def test_validate_with_future_date_of_birth(
 
     customer.date_of_birth = date.today() + timedelta(days=1)
 
-    with pytest.raises(ValueError, match="future"):
+    with pytest.raises(EligibilityValidationError, match="future"):
         EligibilityValidator.validate(assessment_request)
 
 
@@ -109,7 +110,7 @@ def test_validate_with_invalid_financial_values(
         invalid_value,
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(EligibilityValidationError):
         EligibilityValidator.validate(assessment_request)
 
 
@@ -133,7 +134,7 @@ def test_validate_with_incorrect_financial_types(
         50000.0,
     )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(InvalidEligibilityRequestError):
         EligibilityValidator.validate(assessment_request)
 
 
@@ -157,5 +158,5 @@ def test_validate_with_non_finite_financial_values(
         invalid_value,
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(EligibilityValidationError):
         EligibilityValidator.validate(assessment_request)

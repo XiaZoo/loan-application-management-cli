@@ -2,6 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from loan_management.models import (Customer, Loan, EligibilityAssessmentRequest)
+from loan_management.exceptions import (EligibilityValidationError, InvalidEligibilityRequestError)
 
 
 
@@ -24,7 +25,7 @@ class EligibilityValidator:
         """
 
         if not isinstance(request, EligibilityAssessmentRequest):
-            raise TypeError(
+            raise InvalidEligibilityRequestError(
                 "Request must be an EligibilityAssessmentRequest instance."
             )
 
@@ -92,7 +93,7 @@ class EligibilityValidator:
 
         # Raise collected validation errors.
         if type_errors:
-            raise TypeError(" ".join(type_errors))
+            raise InvalidEligibilityRequestError(" ".join(type_errors))
 
         if value_errors:
-            raise ValueError(" ".join(value_errors))
+            raise EligibilityValidationError(" ".join(value_errors))
