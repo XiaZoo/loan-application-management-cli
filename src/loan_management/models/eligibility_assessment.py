@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from loan_management.models import (Customer, Loan)
+from loan_management.enums import EligibilityStatus
 
 
 @dataclass(frozen=True)
@@ -57,12 +58,17 @@ class EligibilityAssessmentResult:
 
     customer_id: str
     loan_application_id: str
-    is_eligible: bool
+    status: EligibilityStatus
     foir_percentage: Decimal | None
     rule_results: tuple[EligibilityRuleResult, ...]
     assessed_at: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc)
     )
+
+    @property
+    def is_eligible(self) -> bool:
+        """Return whether the customer meets all eligibility rules."""
+        return self.status == EligibilityStatus.ELIGIBLE
 
     @property
     def rejection_reasons(self) -> tuple[str, ...]:

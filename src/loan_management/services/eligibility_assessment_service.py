@@ -6,7 +6,10 @@ from loan_management.constants.eligibility_rules import (
     MINIMUM_MONTHLY_INCOME,
     MAXIMUM_FOIR_PERCENTAGE,
 )
-from loan_management.models import (EligibilityAssessmentRequest, EligibilityRuleResult)
+from loan_management.models import (EligibilityAssessmentRequest, EligibilityRuleResult, EligibilityAssessmentResult)
+from loan_management.validators import EligibilityValidator
+from loan_management.utils import calculate_foir_percentage
+from loan_management.enums import EligibilityStatus
 
 
 class EligibilityAssessmentService:
@@ -108,4 +111,73 @@ class EligibilityAssessmentService:
             rule_name="Maximum FOIR",
             passed=passed,
             reason=reason,
+        )
+
+
+    def assess_eligibility(
+        self,
+        request: EligibilityAssessmentRequest,
+        as_of_date: date | None = None,
+    ) -> EligibilityAssessmentResult:
+        """
+        Perform a complete loan eligibility assessment.
+
+        Args:
+            request: Customer, loan and financial information.
+            as_of_date: Optional date for evaluating customer age.
+
+        Returns:
+            Consolidated eligibility assessment result.
+
+        Raises:
+            InvalidEligibilityRequestError: If request data has invalid types.
+            EligibilityValidationError: If request data contains invalid values.
+        """
+
+        # Step 1: Validate assessment request
+        EligibilityValidator.validate(request)
+
+        # Step 2: Calculate FOIR
+        foir_percentage = calculate_foir_percentage(
+            monthly_income=request.monthly_income,
+            existing_monthly_obligations=request.existing_monthly_obligations,
+            proposed_emi=request.proposed_emi,
+        )
+
+        # Step 3: Evaluate all individual business rules
+        age_result = self._evaluate_age_rule(
+            request=request,
+            as_of_date=as_of_date,
+        )
+
+        income_result = self._evaluate_income_rule(
+            request=request,
+        )
+
+        foir_result = self._evaluate_foir_rule(
+            foir_percentage=foir_percentage,
+        )
+
+        rule_results: tuple[EligibilityRuleResult, ...] = (
+            age_result,
+            income_result,
+            foir_result,
+        )
+
+        # Step 4: Determine overall eligibility status
+        is_eligible = all(result.passed for result in rule_results)
+
+        status = (
+            EligibilityStatus.ELIGIBLE
+            if is_eligible
+            else EligibilityStatus.INELIGIBLE
+        )
+
+        # Step 5: Return consolidated assessment result
+        return EligibilityAssessmentResult(
+            customer_id=request.customer.customer_id,
+            loan_application_id=request.loan.loan_application_id,
+            status=status,
+            foir_percentage=foir_percentage,
+            rule_results=rule_results,
         )
