@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from dataclasses import replace
 import pytest
 
 from loan_management.models import EligibilityAssessmentRequest
@@ -202,3 +203,85 @@ def test_assessment_rejects_invalid_request(
     with pytest.raises(InvalidEligibilityRequestError):
         service.assess_eligibility("invalid request")
 
+
+@pytest.mark.parametrize(
+    (
+        "date_of_birth",
+        "monthly_income",
+        "existing_obligations",
+        "proposed_emi",
+        "expected_status",
+        "expected_failed_rules",
+    ),
+    [
+        (
+            date(1995, 5, 10),
+            Decimal("50000.00"),
+            Decimal("5000.00"),
+            Decimal("10000.00"),
+            EligibilityStatus.ELIGIBLE,
+            0,
+        ),
+        (
+            date(1995, 5, 10),
+            Decimal("20000.00"),
+            Decimal("2000.00"),
+            Decimal("3000.00"),
+            EligibilityStatus.INELIGIBLE,
+            1,
+        ),
+        (
+            date(1995, 5, 10),
+            Decimal("40000.00"),
+            Decimal("10000.00"),
+            Decimal("10004.00"),
+            EligibilityStatus.INELIGIBLE,
+            1,
+        ),
+        (
+            date(2010, 5, 10),
+            Decimal("20000.00"),
+            Decimal("10000.00"),
+            Decimal("10004.00"),
+            EligibilityStatus.INELIGIBLE,
+            3,
+        ),
+    ],
+)
+def test_complete_eligibility_assessment_scenarios(
+    service,
+    customer,
+    loan,
+    date_of_birth,
+    monthly_income,
+    existing_obligations,
+    proposed_emi,
+    expected_status,
+    expected_failed_rules,
+):
+    customer_with_dob = replace(
+        customer,
+        date_of_birth=date_of_birth,
+    )
+
+    request = EligibilityAssessmentRequest(
+        customer=customer_with_dob,
+        loan=loan,
+        monthly_income=monthly_income,
+        existing_monthly_obligations=existing_obligations,
+        proposed_emi=proposed_emi,
+    )
+
+    result = service.assess_eligibility(
+        request,
+        as_of_date=date(2026, 12, 10),
+    )
+
+    failed_rules = [
+        rule for rule in result.rule_results if not rule.passed
+    ]
+
+    assert result.status == expected_status
+    assert len(result.rule_results) == 3
+    assert len(failed_rules) == expected_failed_rules
+    assert len(result.rejection_reasons) == expected_failed_rules
