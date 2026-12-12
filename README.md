@@ -86,6 +86,56 @@ For zero-interest loans:
 
 EMI = Principal / Tenure
 
+
+## Phase 5: Loan Eligibility Assessment
+
+- Implemented a rule-based loan eligibility assessment engine
+to evaluate whether a customer meets predefined lending
+eligibility criteria.
+- The assessment evaluates customer age, minimum monthly income,
+and Fixed Obligations to Income Ratio (FOIR).
+
+### Configured Business Rules
+
+| Rule | Eligibility Criteria |
+|---|---|
+| Minimum Age | Customer must be at least 21 years old |
+| Minimum Monthly Income | ₹25,000 |
+| Maximum FOIR | 50% |
+
+### FOIR Calculation Formula
+
+FOIR (Fixed Obligations to Income Ratio) measures the
+customer's existing and proposed monthly loan obligations
+against their monthly income.
+
+Formula:
+
+FOIR = ((Existing Monthly Obligations + Proposed EMI)
+        / Monthly Income) * 100
+
+### Assessment Workflow
+
+1. Receive customer, loan and financial information.
+2. Validate the eligibility assessment request.
+3. Calculate the proposed loan's FOIR.
+4. Evaluate the minimum age requirement.
+5. Evaluate the minimum monthly income requirement.
+6. Evaluate the maximum FOIR requirement.
+7. Consolidate all rule outcomes.
+8. Return the final eligibility assessment result.
+
+### Important Note
+
+Eligibility assessment does not represent final loan approval.
+
+An eligible application only indicates that the customer
+meets the configured eligibility criteria. Further
+underwriting, verification and approval processes may
+still be required.
+
+
+
 ## Architecture
 
 The application follows a layered architecture with clearly defined responsibilities.
@@ -114,6 +164,7 @@ loan-application-management-cli/
 ├── src/
 │   └── loan_management/
 │       ├── cli/
+│       ├── constants/
 │       ├── enums/
 │       ├── exceptions/
 │       ├── logs/
@@ -198,7 +249,7 @@ python -m pytest tests/integration -v
 - Phase 2: Customer Management — Completed
 - Phase 3: Loan Application Management — Completed
 - Phase 4: EMI Calculation Engine — Completed
-- Phase 5: Eligibility Assessment — Planned
+- Phase 5: Eligibility Assessment — Completed
 - Phase 6: Repayment Schedule Generator — Planned
 - Phase 7: CSV Repayment Analysis — Planned
 - Phase 8: Integration and Quality Assurance — Planned
