@@ -1,5 +1,6 @@
 from loan_management.validators.customer_validator import CustomerValidator
 from loan_management.validators.loan_validator import LoanValidator
 from loan_management.validators.eligibility_validator import EligibilityValidator
+from loan_management.validators.repayment_installment_validator import RepaymentInstallmentValidator
 
-__all__ = ["CustomerValidator", "LoanValidator", EligibilityValidator]
+__all__ = ["CustomerValidator", "LoanValidator", EligibilityValidator, RepaymentInstallmentValidator]
