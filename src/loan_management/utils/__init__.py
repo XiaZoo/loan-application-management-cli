@@ -1,4 +1,5 @@
 from loan_management.utils.id_generator import (generate_customer_id, generate_loan_application_id)
 from loan_management.utils.foir_calculator import calculate_foir_percentage
+from loan_management.utils.repayment_due_dates import generate_monthly_due_dates
 
-__all__ = ["generate_customer_id", "generate_loan_application_id", calculate_foir_percentage]
+__all__ = ["generate_customer_id", "generate_loan_application_id", calculate_foir_percentage, generate_monthly_due_dates]
