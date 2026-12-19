@@ -134,6 +134,49 @@ meets the configured eligibility criteria. Further
 underwriting, verification and approval processes may
 still be required.
 
+## Phase 6: Repayment Schedule Generator
+
+The Repayment Schedule Generator generates a complete installment-wise
+repayment schedule for a loan using the reducing-balance interest method.
+
+### Key Features
+
+- Calculates monthly EMI using the existing EMI calculator.
+- Generates monthly installment due dates.
+- Preserves the original due-date day wherever possible.
+- Handles month-end dates, leap years and year transitions.
+- Calculates installment-wise principal and interest components.
+- Tracks opening and closing outstanding balances.
+- Adjusts the final installment to clear the remaining principal.
+- Calculates total principal, total interest and total repayment.
+
+### Calculation Approach
+
+The repayment schedule follows the reducing-balance method.
+
+Monthly interest rate:
+
+    Annual Interest Rate / 1200
+
+Interest component:
+
+    Opening Outstanding Balance * Monthly Interest Rate
+
+Principal component for regular installments:
+
+    Regular EMI - Interest Component
+
+Closing outstanding balance:
+
+    Opening Balance - Principal Component
+
+For the final installment, the entire remaining principal is repaid,
+along with the applicable interest.
+
+All financial calculations use Python Decimal to maintain monetary
+precision, with amounts rounded to two decimal places using
+ROUND_HALF_UP.
+
 
 
 ## Architecture
@@ -250,6 +293,6 @@ python -m pytest tests/integration -v
 - Phase 3: Loan Application Management — Completed
 - Phase 4: EMI Calculation Engine — Completed
 - Phase 5: Eligibility Assessment — Completed
-- Phase 6: Repayment Schedule Generator — Planned
+- Phase 6: Repayment Schedule Generator — Completed
 - Phase 7: CSV Repayment Analysis — Planned
 - Phase 8: Integration and Quality Assurance — Planned
